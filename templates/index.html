@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Receipt Lens - Upload or Paste{% endblock %}
+{% block content %}
+<section class="hero">
+    <div>
+        <h1>Turn receipt text into a spend breakdown.</h1>
+        <p>Paste OCR text or upload a plain text receipt. Receipt Lens extracts line items, total, tax, merchant, and category totals.</p>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Parse a receipt</h2>
+    <form action="{{ url_for('create_receipt') }}" method="post" enctype="multipart/form-data" class="receipt-form">
+        <label for="receipt_text">Receipt text</label>
+        <textarea id="receipt_text" name="receipt_text" rows="14" placeholder="Paste receipt text here...">{{ sample_text }}</textarea>
+
+        <div class="upload-row">
+            <label for="receipt_file">Or upload a .txt file</label>
+            <input id="receipt_file" name="receipt_file" type="file" accept=".txt,text/plain">
+        </div>
+
+        <button type="submit">Parse receipt</button>
+    </form>
+</section>
+
+{% if recent_receipts %}
+<section class="card">
+    <h2>Recent receipts</h2>
+    <div class="recent-list">
+        {% for receipt in recent_receipts %}
+            <a href="{{ url_for('show_receipt', receipt_id=receipt.id) }}" class="recent-item">
+                <strong>{{ receipt.merchant }}</strong>
+                <span>{{ receipt.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                <span>{{ receipt.total|currency }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

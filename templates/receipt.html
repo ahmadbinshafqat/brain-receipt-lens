@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ receipt.merchant }} - Receipt Lens{% endblock %}
+{% block content %}
+<section class="result-header">
+    <div>
+        <a href="{{ url_for('index') }}" class="back-link">← Parse another receipt</a>
+        <h1>{{ receipt.merchant }}</h1>
+        <p>Parsed {{ receipt.created_at.strftime('%Y-%m-%d at %H:%M') }}</p>
+    </div>
+    <div class="total-card">
+        <span>Total</span>
+        <strong>{{ receipt.total|currency }}</strong>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat"><span>Line item sum</span><strong>{{ item_sum|currency }}</strong></div>
+    <div class="stat"><span>Tax</span><strong>{{ receipt.tax|currency }}</strong></div>
+    <div class="stat"><span>Currency</span><strong>{{ receipt.currency }}</strong></div>
+    <div class="stat"><span>Items</span><strong>{{ receipt.line_items|length }}</strong></div>
+</section>
+
+<div class="two-column">
+    <section class="card">
+        <h2>Line items</h2>
+        {% if receipt.line_items %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th class="num">Qty</th>
+                            <th class="num">Unit</th>
+                            <th class="num">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in receipt.line_items %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td><span class="pill">{{ item.category }}</span></td>
+                            <td class="num">{{ item.quantity }}</td>
+                            <td class="num">{{ item.unit_price|currency }}</td>
+                            <td class="num"><strong>{{ item.amount|currency }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">No line items were detected. Try pasting receipt text with item names and prices on the same line.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Category grouping</h2>
+        {% if grouped %}
+            <div class="category-list">
+                {% for category, amount in grouped %}
+                    <div class="category-row">
+                        <span>{{ category }}</span>
+                        <strong>{{ amount|currency }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty">No category totals yet.</p>
+        {% endif %}
+    </section>
+</div>
+
+<section class="card">
+    <h2>Original source text</h2>
+    <pre class="source-text">{{ receipt.source_text }}</pre>
+</section>
+{% endblock %}
